@@ -1,10 +1,24 @@
 using System;
 
-namespace HelloWorld
+namespace CRUD
 {
     class Program
     {
-        static List<string> Productos = new List<string>();
+
+        class Producto
+        {
+            public int precio;
+            public string nombre;
+
+            public Producto(int precioProducto, string nombreProdcuto)
+            {
+                precio = precioProducto;
+                nombre = nombreProdcuto;
+            }
+
+        }
+
+        static List<Producto> Productos = new List<Producto>();
 
         static void Main(string[] args)
         {
@@ -61,11 +75,17 @@ namespace HelloWorld
             Console.WriteLine("---------------------");
             Console.WriteLine("Agrega tu producto");
 
-            string producto = Console.ReadLine();
-            Productos.Add(producto);
+            string nombreProducto = Console.ReadLine();
 
             Console.WriteLine("---------------------");
-            Console.WriteLine($"Producto agregado: {producto} correctamente");
+            Console.WriteLine("Agrega un precio a tu producto");
+            int precioProducto = int.Parse(Console.ReadLine());
+
+
+            Productos.Add(new Producto(precioProducto, nombreProducto));
+
+            Console.WriteLine("---------------------");
+            Console.WriteLine("Producto agregado correctamente");
         }
 
         static void editarProducto()
@@ -80,25 +100,46 @@ namespace HelloWorld
             {
                 Console.WriteLine("---------------------");
                 Console.WriteLine("Selecciona un producto de la lista");
-
                 verProducto();
-
                 Console.WriteLine("Selecciona el numero indexado del producto");
 
                 try
                 {
                     int seleccion = int.Parse(Console.ReadLine());
 
+                    Producto productoSeleccionado = Productos[seleccion];
+
                     if (seleccion >= 0 && seleccion < Productos.Count)
                     {
-                        Console.WriteLine($"Producto seleccionado: {Productos[seleccion]}");
-                        Console.WriteLine("Escribe el nuevo nombre");
+                        Console.WriteLine("Que deseas hacer");
+                        Console.WriteLine("1- ¿Cambiar precio?");
+                        Console.WriteLine("2- ¿Cambiar nombre?");
 
-                        string nuevoNombre = Console.ReadLine();
+                        try
+                        {
+                            int opcion = int.Parse(Console.ReadLine());
 
-                        Productos[seleccion] = nuevoNombre;
-
-                        Console.WriteLine("Producto actualizado correctamente");
+                            switch (opcion)
+                            {
+                                case 1:
+                                    Console.WriteLine("Ingresa el nuevo precio");
+                                    int nuevoPrecio = int.Parse(Console.ReadLine());
+                                    productoSeleccionado.precio = nuevoPrecio;
+                                    break;
+                                case 2:
+                                    Console.WriteLine("Ingresa el nuevo nombre del producto");
+                                    string nuevoNombre = Console.ReadLine();
+                                    productoSeleccionado.nombre = nuevoNombre;
+                                    break;
+                                default:
+                                    Console.WriteLine("Opcion invalida");
+                                    break;
+                            }
+                        }
+                        catch
+                        {
+                            Console.WriteLine("Ocurrio un error:");
+                        }
                     }
                     else
                     {
@@ -110,7 +151,6 @@ namespace HelloWorld
                     Console.WriteLine("No se pudo seleccionar");
                 }
             }
-
             Console.WriteLine("---------------------");
         }
 
@@ -124,7 +164,7 @@ namespace HelloWorld
             {
                 for (int i = 0; i < Productos.Count; i++)
                 {
-                    Console.WriteLine($"{i} - {Productos[i]}");
+                    Console.WriteLine($"ID:{i} - {Productos[i].nombre} - {Productos[i].precio:C}");
                 }
             }
         }
@@ -139,20 +179,19 @@ namespace HelloWorld
             {
                 int seleccion = int.Parse(Console.ReadLine());
 
+
                 if (seleccion >= 0 && seleccion < Productos.Count)
-                {
-                    Console.WriteLine($"Producto seleccionado: {Productos[seleccion]}");
+                { 
                     Productos.RemoveAt(seleccion);
-                    Console.WriteLine("Producto eliminado correctamente");
                 }
                 else
                 {
-                        Console.WriteLine("No se pudo seleccionar");
+                    Console.WriteLine("No se pudo seleccionar");
                 }
             }
             catch
             {
-                Console.WriteLine("Producto no valido o incorrecto");
+                Console.WriteLine("No se pudo seleccionar");
             }
         }
 
