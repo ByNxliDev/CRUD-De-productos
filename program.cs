@@ -1,4 +1,6 @@
 using System;
+using System.Text.Json;
+using System.IO;
 
 namespace CRUD
 {
@@ -7,24 +9,28 @@ namespace CRUD
 
         class Producto
         {
-            public int precio;
-            public string nombre;
+            public int Precio { get; set; }
+            public string Nombre { get; set; }
 
-            public Producto(int precioProducto, string nombreProdcuto)
+            
+            public Producto() { }
+
+            public Producto(int precio, string nombre)
             {
-                precio = precioProducto;
-                nombre = nombreProdcuto;
+                Precio = precio;
+                Nombre = nombre;
             }
-
         }
 
         static List<Producto> Productos = new List<Producto>();
 
         static void Main(string[] args)
         {
+            CargarDatos();
             while (true)
             {
                 inicio();
+                GuardarDatos();
             }
         }
 
@@ -40,7 +46,7 @@ namespace CRUD
             Console.WriteLine("--5 Salir--");
             Console.WriteLine("----------------------");
 
-            int seleccion = int.Parse(Console.ReadLine());
+            int seleccion = int.TryParse(Console.ReadLine(), out int result) ? result : -1;
 
             switch (seleccion)
             {
@@ -124,12 +130,12 @@ namespace CRUD
                                 case 1:
                                     Console.WriteLine("Ingresa el nuevo precio");
                                     int nuevoPrecio = int.Parse(Console.ReadLine());
-                                    productoSeleccionado.precio = nuevoPrecio;
+                                    productoSeleccionado.Precio = nuevoPrecio;
                                     break;
                                 case 2:
                                     Console.WriteLine("Ingresa el nuevo nombre del producto");
                                     string nuevoNombre = Console.ReadLine();
-                                    productoSeleccionado.nombre = nuevoNombre;
+                                    productoSeleccionado.Nombre = nuevoNombre;
                                     break;
                                 default:
                                     Console.WriteLine("Opcion invalida");
@@ -164,7 +170,7 @@ namespace CRUD
             {
                 for (int i = 0; i < Productos.Count; i++)
                 {
-                    Console.WriteLine($"ID:{i} - {Productos[i].nombre} - {Productos[i].precio:C}");
+                    Console.WriteLine($"ID:{i} - {Productos[i].Nombre} - {Productos[i].Precio:C}");
                 }
             }
         }
@@ -199,6 +205,27 @@ namespace CRUD
         {
             Console.WriteLine("Saliendo del programa...");
             Environment.Exit(0);
+        }
+
+        static void GuardarDatos()
+        {
+            string jsonString = JsonSerializer.Serialize(Productos, new JsonSerializerOptions { WriteIndented = true });
+
+            File.WriteAllText("inventario.json", jsonString);
+
+            Console.WriteLine("¡Datos guardados en el disco!");
+        }
+
+        static void CargarDatos()
+        {
+            if (File.Exists("inventario.json"))
+            {
+                string jsonString = File.ReadAllText("inventario.json");
+
+                Productos = JsonSerializer.Deserialize<List<Producto>>(jsonString);
+
+                Console.WriteLine("--- Datos cargados correctamente ---");
+            }
         }
     }
 }
